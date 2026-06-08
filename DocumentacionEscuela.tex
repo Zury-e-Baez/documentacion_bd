@@ -1,0 +1,195 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{booktabs} % Para tablas de estilo profesional
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{listings} % Para mostrar el código SQL si fuera necesario
+\usepackage{xcolor}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+% Configuración para código SQL elegante
+\lstset{
+    language=SQL,
+    backgroundcolor=\color{gray!10},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    showstringspaces=false
+}
+
+\title{\textbf{Documentación Técnica de la Base de Datos: escuela}}
+\author{Ingeniería de Software / Bases de Datos}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introducción y Descripción del Sistema}
+El presente documento contiene la especificación técnica e ingeniería inversa realizada sobre el esquema de base de datos denominado \texttt{escuela}. Este sistema está diseñado para gestionar el núcleo operativo de una institución educativa, permitiendo el control de departamentos académicos, la asignación de profesores a dichos departamentos, la oferta de cursos, el registro de estudiantes, el control de inscripciones, la distribución física en aulas, la gestión de horarios y el asentamiento final de notas académicas.
+
+El diseño se encuentra normalizado en \textbf{Tercera Forma Normal (3FN)}, garantizando la eliminación de redundancias y protegiendo la integridad de la información mediante restricciones transaccionales y de llaves foráneas.
+
+\section{Modelo Relacional Formal}
+A continuación se presenta la representación matemática formal del esquema relacional. Las llaves primarias se denotan mediante un texto \underline{\text{subrayado}} y las llaves foráneas se especifican explícitamente indicando su tabla de referencia.
+
+\begin{itemize}
+    \item $\text{departamentos}(\underline{\text{id}}, \text{nombre})$
+    \item $\text{profesores}(\underline{\text{id}}, \text{nombre}, \text{apellido}, \text{email}, \text{id\_departamento} \rightarrow \text{departamentos})$
+    \item $\text{cursos}(\underline{\text{id}}, \text{nombre}, \text{creditos}, \text{id\_profesor} \rightarrow \text{profesores})$
+    \item $\text{estudiantes}(\underline{\text{id}}, \text{nombre}, \text{apellido}, \text{email}, \text{fecha\_nacimiento})$
+    \item $\text{inscripciones}(\underline{\text{id}}, \text{id\_estudiante} \rightarrow \text{estudiantes}, \text{id\_curso} \rightarrow \text{cursos}, \text{fecha\_inscripcion})$
+    \item $\text{aulas}(\underline{\text{id}}, \text{nombre}, \text{capacidad})$
+    \item $\text{horarios}(\underline{\text{id}}, \text{id\_curso} \rightarrow \text{cursos}, \text{id\_aula} \rightarrow \text{aulas}, \text{dia\_semana}, \text{hora\_inicio}, \text{hora\_fin})$
+    \item $\text{notas}(\underline{\text{id}}, \text{id\_inscripcion} \rightarrow \text{inscripciones}, \text{nota})$
+\end{itemize}
+
+\newpage
+\section{Diccionario de Datos Detallado}
+Esta sección describe minuciosamente la estructura interna de cada una de las entidades que componen la base de datos.
+
+\subsection{Tabla: departamentos}
+Almacena las divisiones académicas o áreas del conocimiento de la institución.
+\begin{table}[h!]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\textbf{Campo} & \textbf{Tipo de Dato} & \textbf{Llave} & \textbf{Nulo} & \textbf{Descripción} \\ \midrule
+id & INT & PK (AI) & NO & Identificador único correlativo. \\
+nombre & VARCHAR(100) & & NO & Nombre oficial del departamento. \\ \bottomrule
+\end{tabular}
+\caption{Especificación de la tabla departamentos.}
+\end{table}
+
+\subsection{Tabla: profesores}
+Registra los datos demográficos y la adscripción laboral de los docentes.
+\begin{table}[h!]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\textbf{Campo} & \textbf{Tipo de Dato} & \textbf{Llave} & \textbf{Nulo} & \textbf{Descripción} \\ \midrule
+id & INT & PK (AI) & NO & Identificador único del profesor. \\
+nombre & VARCHAR(100) & & SÍ & Nombre(s) de pila. \\
+apellido & VARCHAR(100) & & SÍ & Apellidos paterno/materno. \\
+email & VARCHAR(100) & & SÍ & Correo institucional de contacto. \\
+id\_departamento & INT & FK & SÍ & Enlace al departamento asignado. \\ \bottomrule
+\end{tabular}
+\caption{Especificación de la tabla profesores.}
+\end{table}
+
+\subsection{Tabla: cursos}
+Contiene el catálogo de materias u asignaturas ofertadas.
+\begin{table}[h!]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\textbf{Campo} & \textbf{Tipo de Dato} & \textbf{Llave} & \textbf{Nulo} & \textbf{Descripción} \\ \midrule
+id & INT & PK (AI) & NO & Código identificador del curso. \\
+nombre & VARCHAR(100) & & SÍ & Nombre de la materia académica. \\
+creditos & INT & & SÍ & Peso o carga de créditos del curso. \\
+id\_profesor & INT & FK & SÍ & Profesor titular asignado. \\ \bottomrule
+\end{tabular}
+\caption{Especificación de la tabla cursos.}
+\end{table}
+
+\subsection{Tabla: estudiantes}
+Matrícula oficial de las personas inscritas en la institución.
+\begin{table}[h!]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\textbf{Campo} & \textbf{Tipo de Dato} & \textbf{Llave} & \textbf{Nulo} & \textbf{Descripción} \\ \midrule
+id & INT & PK (AI) & NO & Número de control o matrícula. \\
+nombre & VARCHAR(100) & & SÍ & Nombre(s) del alumno. \\
+apellido & VARCHAR(100) & & SÍ & Apellidos del alumno. \\
+email & VARCHAR(100) & & SÍ & Correo electrónico personal/institucional. \\
+fecha\_nacimiento & DATE & & SÍ & Fecha de nacimiento para control de edad. \\ \bottomrule
+\end{tabular}
+\caption{Especificación de la tabla estudiantes.}
+\end{table}
+
+\newpage
+\subsection{Tabla: inscripciones}
+Entidad asociativa que materializa la relación muchos a muchos ($N:M$) entre estudiantes y cursos.
+\begin{table}[h!]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\textbf{Campo} & \textbf{Tipo de Dato} & \textbf{Llave} & \textbf{Nulo} & \textbf{Descripción} \\ \midrule
+id & INT & PK (AI) & NO & Número único de transacción de alta. \\
+id\_estudiante & INT & FK & SÍ & Referencia explícita al alumno. \\
+id\_curso & INT & FK & SÍ & Referencia explícita al curso. \\
+fecha\_inscripcion & DATE & & SÍ & Fecha en que se formalizó el registro. \\ \bottomrule
+\end{tabular}
+\caption{Especificación de la tabla inscripciones.}
+\end{table}
+
+\subsection{Tabla: aulas}
+Estructuras físicas o salones donde se imparten las lecciones.
+\begin{table}[h!]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\textbf{Campo} & \textbf{Tipo de Dato} & \textbf{Llave} & \textbf{Nulo} & \textbf{Descripción} \\ \midrule
+id & INT & PK (AI) & NO & Identificador físico del salón. \\
+nombre & VARCHAR(50) & & SÍ & Código de aula (Ej. Aula 101). \\
+capacidad & INT & & SÍ & Aforo máximo permitido de alumnos. \\ \bottomrule
+\end{tabular}
+\caption{Especificación de la tabla aulas.}
+\end{table}
+
+\subsection{Tabla: horarios}
+Control cronológico de la asignación espacio-temporal de los cursos.
+\begin{table}[h!]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\textbf{Campo} & \textbf{Tipo de Dato} & \textbf{Llave} & \textbf{Nulo} & \textbf{Descripción} \\ \midrule
+id & INT & PK (AI) & NO & Identificador interno del registro horario. \\
+id\_curso & INT & FK & SÍ & Curso que requiere el espacio. \\
+id\_aula & INT & FK & SÍ & Aula física asignada. \\
+dia\_semana & VARCHAR(15) & & SÍ & Día programado (Lunes a Viernes). \\
+hora\_inicio & TIME & & SÍ & Hora de inicio de la cátedra. \\
+hora\_fin & TIME & & SÍ & Hora de finalización de la cátedra. \\ \bottomrule
+\end{tabular}
+\caption{Especificación de la tabla horarios.}
+\end{table}
+
+\subsection{Tabla: notas}
+Entidad destinada al almacenamiento de las calificaciones cuantitativas de los estudiantes por cada inscripción activa.
+\begin{table}[h!]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\textbf{Campo} & \textbf{Tipo de Dato} & \textbf{Llave} & \textbf{Nulo} & \textbf{Descripción} \\ \midrule
+id & INT & PK (AI) & NO & Registro secuencial de calificación. \\
+id\_inscripcion & INT & FK & SÍ & Enlace directo al estudiante y su curso. \\
+nota & DECIMAL(4,2) & & SÍ & Calificación numérica obtenida. \\ \bottomrule
+\end{tabular}
+\caption{Especificación de la tabla notas.}
+\end{table}
+
+\newpage
+\section{Reglas de Integridad y Dependencias Referenciales}
+El sistema implementa mecanismos estrictos de integridad relacional mediante un total de 7 restricciones de Llave Foránea (\textit{Foreign Keys}):
+
+\begin{enumerate}
+    \item \textbf{profesores $\rightarrow$ departamentos:} Un profesor no puede ser asignado a un código de departamento inexistente.
+    \item \textbf{cursos $\rightarrow$ profesores:} Todo curso requiere un profesor válido registrado previamente en el catálogo del personal académico.
+    \item \textbf{inscripciones $\rightarrow$ estudiantes:} No se permite la creación de un registro de inscripción si el estudiante no posee una matrícula vigente.
+    \item \textbf{inscripciones $\rightarrow$ cursos:} Previene la inscripción de alumnos en materias no ofertadas por la institución.
+    \item \textbf{horarios $\rightarrow$ cursos:} Asegura que solo se agenden bloques de tiempo para materias válidas.
+    \item \textbf{horarios $\rightarrow$ aulas:} Evita asignar horarios de clase a espacios físicos inexistentes en la infraestructura.
+    \item \textbf{notas $\rightarrow$ inscripciones:} Es imposible asentar una calificación a un estudiante si este no se encuentra formalmente inscrito en la materia respectiva.
+\end{enumerate}
+
+\end{document}
